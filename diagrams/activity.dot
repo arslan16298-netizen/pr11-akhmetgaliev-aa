@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.45];
+node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=12, color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.09"];
+edge [fontname="Times New Roman", fontsize=10, color="#555555"];
+start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+n1 [label="Открыть файл\n(Files.newBufferedReader, try-with-resources)", shape=parallelogram,fillcolor="#E4DFEC",color="#7030A0"];
+n2 [label="Файл доступен?", shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+h [label="Пропустить заголовок (R1)"];
+n3 [label="Читать следующую строку"];
+n4 [label="Есть строка?", shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+b [label="Пустая строка или #?", shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+n5 [label="A1: Разобрать и проверить одну строку:\nparse (3 поля, R2), validate (ИНН 10/12 цифр и\nкод региона 01–99, email, R3, R4)", fillcolor="#D9EAD3",color="#38761D"];
+d [label="Дубликат ИНН? (R8)", shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+n6 [label="Строка корректна?", shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+n7 [label="Сохранить ClientRecord\n(accepted++)"];
+n8 [label="Записать ошибку «строка N: причина»\n(R5, rejected++)"];
+n9 [label="A2: Сформировать ImportResult\n(accepted, rejected, errors)", fillcolor="#D9EAD3",color="#38761D"];
+n10 [label="Вернуть ошибку файла\n(IOException, R7)"];
+v1 [label="Вариант 2, часть Б: addInnRegion(inn)\nпервые две цифры ИНН или -1,\nиспользуется в validate", fillcolor="#DDEBF7",color="#1F4E79",style="rounded,dashed,filled"];
+start -> n1; n1 -> n2; n2 -> h [label="да"]; n2 -> n10 [label="нет"];
+h -> n3; n3 -> n4;
+n4 -> b [label="да"]; n4 -> n9 [label="нет"];
+b -> n3 [label="да (пропуск)"]; b -> n5 [label="нет"];
+n5 -> d [label="без исключения"]; n5 -> n6 [label="исключение", style=dashed];
+d -> n6;
+n6 -> n7 [label="да"]; n6 -> n8 [label="нет"];
+n7 -> n3 [label="следующая строка"]; n8 -> n3 [label="продолжить (R6)"];
+n9 -> end; n10 -> end;
+n5 -> v1 [style=dashed, arrowhead=open, dir=back, label="используется в"];
+}
